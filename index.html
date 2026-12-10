@@ -1,602 +1,516 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>دفتر الجرد · Ahmed Abbas</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --bg-0:#0c1210;
-    --bg-1:#101a17;
-    --bg-2:#16221e;
-    --ink-0:#eef3f0;
-    --ink-1:#aebcb5;
-    --ink-2:#728079;
-    --gold:#d8b15f;
-    --gold-soft:rgba(216,177,95,.14);
-    --teal:#3fb88a;
-    --teal-soft:rgba(63,184,138,.14);
-    --rust:#d9684f;
-    --rust-soft:rgba(217,104,79,.14);
-    --line:rgba(238,243,240,.09);
-    --line-strong:rgba(238,243,240,.18);
-    --radius:16px;
-    --shadow:0 20px 50px rgba(0,0,0,.45);
-    --ease:cubic-bezier(.22,1,.36,1);
-  }
-  *{box-sizing:border-box;}
-  html{scroll-behavior:smooth;}
-  body{
-    margin:0;
-    min-height:100vh;
-    font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;
-    color:var(--ink-0);
-    background:
-      radial-gradient(900px 500px at 85% -10%, rgba(216,177,95,.08), transparent 60%),
-      radial-gradient(700px 500px at -10% 110%, rgba(63,184,138,.07), transparent 60%),
-      linear-gradient(180deg,var(--bg-0),var(--bg-1) 40%,var(--bg-0));
-    padding:18px 14px 90px;
-    -webkit-font-smoothing:antialiased;
-  }
-  .wrap{max-width:640px;margin:0 auto;}
-
-  header{
-    display:flex;
-    align-items:center;
-    gap:14px;
-    margin-bottom:22px;
-    padding-bottom:18px;
-    border-bottom:1px solid var(--line);
-  }
-  .mark{
-    width:46px;height:46px;border-radius:12px;flex:none;
-    background:linear-gradient(155deg,var(--gold),#a9803a);
-    display:flex;align-items:center;justify-content:center;
-    font-family:'Cairo',sans-serif;font-weight:800;font-size:20px;color:#1a1305;
-    box-shadow:0 8px 18px rgba(216,177,95,.25);
-  }
-  h1{
-    font-family:'Cairo',sans-serif;font-weight:800;font-size:19px;margin:0;color:var(--ink-0);
-    letter-spacing:.2px;
-  }
-  .sub{font-size:12.5px;color:var(--ink-2);margin-top:3px;}
-
-  .summary-bar{
-    position:sticky;top:10px;z-index:30;
-    display:grid;grid-template-columns:1fr 1fr;gap:10px;
-    margin-bottom:22px;
-  }
-  .summary-chip{
-    background:rgba(16,26,23,.78);
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    border:1px solid var(--line-strong);
-    border-radius:14px;padding:12px 14px;
-    box-shadow:var(--shadow);
-  }
-  .summary-chip .lbl{font-size:11px;color:var(--ink-2);margin-bottom:4px;}
-  .summary-chip .val{font-family:'Cairo',sans-serif;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;}
-  .summary-chip.pos .val{color:var(--teal);}
-  .summary-chip.neg .val{color:var(--rust);}
-
-  .card{
-    background:var(--bg-2);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    padding:20px 18px 18px;
-    margin-bottom:18px;
-    box-shadow:var(--shadow);
-    animation:rise .5s var(--ease) backwards;
-  }
-  .card + .card{animation-delay:.04s;}
-
-  .card-head{
-    display:flex;align-items:center;justify-content:space-between;
-    margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--line);
-  }
-  .card-head .title{
-    display:flex;align-items:center;gap:10px;
-    font-family:'Cairo',sans-serif;font-weight:700;font-size:15.5px;color:var(--ink-0);
-  }
-  .icon-badge{
-    width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;
-    font-size:15px;flex:none;
-  }
-  .icon-badge.gold{background:var(--gold-soft);}
-  .icon-badge.teal{background:var(--teal-soft);}
-  .icon-badge.rust{background:var(--rust-soft);}
-  .sign{
-    font-family:'Cairo',sans-serif;font-weight:700;font-size:12px;padding:3px 9px;border-radius:20px;
-  }
-  .sign.plus{color:var(--teal);background:var(--teal-soft);}
-  .sign.minus{color:var(--rust);background:var(--rust-soft);}
-
-  .row{
-    display:grid;grid-template-columns:1fr;gap:8px;
-    background:rgba(0,0,0,.18);
-    border:1px solid var(--line);
-    border-radius:11px;padding:13px;margin-bottom:10px;
-    transition:border-color .2s var(--ease);
-  }
-  .row:focus-within{border-color:var(--gold);}
-  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-  label{font-size:11.5px;color:var(--ink-2);display:block;margin-bottom:5px;}
-  input[type=text],input[type=number]{
-    width:100%;background:rgba(255,255,255,.04);
-    border:1px solid var(--line-strong);
-    border-radius:8px;padding:11px 12px;
-    color:var(--ink-0);font-size:15px;font-family:inherit;
-    outline:none;transition:border-color .2s,box-shadow .2s;
-  }
-  input::placeholder{color:var(--ink-2);}
-  input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft);}
-  input[type=number]{font-variant-numeric:tabular-nums;}
-
-  .row-remove{
-    justify-self:start;
-    display:flex;align-items:center;gap:6px;
-    background:none;border:none;color:var(--ink-2);
-    font-size:12px;padding:4px 2px;cursor:pointer;width:auto;
-    transition:color .2s;
-  }
-  .row-remove:hover{color:var(--rust);}
-
-  button{font-family:inherit;}
-  .btn-add{
-    width:100%;background:transparent;color:var(--gold);
-    border:1.5px dashed rgba(216,177,95,.45);
-    border-radius:10px;padding:12px;font-size:14px;font-weight:600;
-    cursor:pointer;transition:all .2s var(--ease);
-  }
-  .btn-add:hover{background:var(--gold-soft);border-color:var(--gold);}
-  .btn-add:active{transform:scale(.98);}
-
-  .field-single{margin-bottom:0;}
-
-  .btn-calc{
-    width:100%;border:none;border-radius:14px;padding:18px;
-    font-family:'Cairo',sans-serif;font-weight:800;font-size:17px;
-    background:linear-gradient(135deg,var(--gold),#b88f43);
-    color:#1a1305;cursor:pointer;margin-top:6px;
-    box-shadow:0 14px 30px rgba(216,177,95,.25);
-    transition:transform .2s var(--ease),box-shadow .2s var(--ease);
-  }
-  .btn-calc:hover{transform:translateY(-2px);box-shadow:0 18px 36px rgba(216,177,95,.32);}
-  .btn-calc:active{transform:translateY(0);}
-
-  .result{
-    border-color:var(--line-strong);
-    display:none;
-  }
-  .result.show{display:block;animation:rise .45s var(--ease);}
-  .result-line{
-    display:flex;justify-content:space-between;align-items:baseline;
-    padding:11px 0;border-bottom:1px dashed var(--line);font-size:14.5px;color:var(--ink-1);
-  }
-  .result-line .num{font-family:'Cairo',sans-serif;font-weight:700;color:var(--ink-0);font-variant-numeric:tabular-nums;}
-  .result-final{
-    text-align:center;margin-top:20px;padding-top:18px;border-top:1px solid var(--line);
-  }
-  .result-final .lbl{font-size:13px;color:var(--ink-2);margin-bottom:6px;}
-  .result-final .amt{font-family:'Cairo',sans-serif;font-weight:800;font-size:34px;font-variant-numeric:tabular-nums;}
-
-  #toast{
-    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
-    background:var(--bg-2);border:1px solid var(--line-strong);color:var(--ink-0);
-    padding:13px 20px;border-radius:12px;font-size:14px;box-shadow:var(--shadow);
-    opacity:0;pointer-events:none;transition:all .3s var(--ease);z-index:100;max-width:90vw;text-align:center;
-  }
-  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
-  #toast.err{border-color:rgba(217,104,79,.5);}
-
-  .modal-overlay{
-    position:fixed;inset:0;background:rgba(7,11,9,.7);backdrop-filter:blur(4px);
-    display:none;align-items:flex-end;justify-content:center;z-index:90;
-  }
-  .modal-overlay.show{display:flex;animation:fade .2s var(--ease);}
-  .modal{
-    background:var(--bg-2);border:1px solid var(--line-strong);
-    border-radius:20px 20px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom,0));
-    width:100%;max-width:640px;box-shadow:var(--shadow);
-    animation:slideup .3s var(--ease);
-  }
-  @media(min-width:640px){
-    .modal-overlay{align-items:center;}
-    .modal{border-radius:18px;}
-  }
-  .modal h3{font-family:'Cairo',sans-serif;margin:0 0 5px;font-size:16px;}
-  .modal p{font-size:13px;color:var(--ink-2);margin:0 0 16px;}
-  .modal-actions{display:flex;gap:10px;margin-top:16px;}
-  .modal-actions button{flex:1;padding:13px;border-radius:10px;font-weight:600;font-size:14.5px;border:none;cursor:pointer;}
-  .modal-cancel{background:rgba(255,255,255,.06);color:var(--ink-1);}
-  .modal-confirm{background:var(--gold);color:#1a1305;}
-
-  @keyframes rise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
-  @keyframes fade{from{opacity:0;}to{opacity:1;}}
-  @keyframes slideup{from{transform:translateY(30px);opacity:.6;}to{transform:translateY(0);opacity:1;}}
-
-  @media(prefers-reduced-motion:reduce){
-    *{animation:none !important;transition:none !important;}
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سجل روابط المشاريع</title>
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: #111317;
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .box {
+      width: 100%;
+      max-width: 420px;
+      background: #1a1e26;
+      border: 1px solid #2d3442;
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .app-box {
+      width: 100%;
+      max-width: 680px;
+      background: #1a1e26;
+      border: 1px solid #2d3442;
+      border-radius: 10px;
+      padding: 20px;
+      display: none;
+    }
+    h2, h3 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+    input, button {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      border-radius: 7px;
+      border: 1px solid #323a4a;
+      background: #0f1217;
+      color: #f1f5f9;
+      font-size: 14px;
+    }
+    input:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+    button {
+      background: #2563eb;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: #1d4ed8; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-sec { background: #262d3d; }
+    .btn-sec:hover:not(:disabled) { background: #323b50; }
+    .btn-del {
+      background: #7f1d1d;
+      width: auto;
+      padding: 6px 10px;
+      margin: 0;
+      font-size: 12px;
+    }
+    .btn-del:hover:not(:disabled) { background: #991b1b; }
+    .btn-copy {
+      background: #14532d;
+      width: auto;
+      padding: 6px 10px;
+      margin: 0;
+      font-size: 12px;
+    }
+    .btn-copy:hover:not(:disabled) { background: #166534; }
+    .row { display: flex; gap: 8px; }
+    .row > * { flex: 1; }
+    .msg {
+      font-size: 13px;
+      color: #93c5fd;
+      min-height: 18px;
+      margin-bottom: 8px;
+    }
+    .err { color: #f87171; }
+    .item {
+      background: #0f1217;
+      border: 1px solid #272e3b;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .item-title { font-weight: 600; font-size: 14px; margin-bottom: 3px; }
+    .item-url {
+      font-size: 12px;
+      color: #60a5fa;
+      word-break: break-all;
+      text-decoration: none;
+    }
+    .item-url:hover { text-decoration: underline; }
+    .actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .panel {
+      display: none;
+      margin-top: 12px;
+      border-top: 1px solid #2d3442;
+      padding-top: 14px;
+    }
+  </style>
 </head>
 <body>
 
-<div class="wrap">
-  <header>
-    <div class="mark">ج</div>
-    <div>
-      <h1>دفتر الجرد</h1>
-      <div class="sub">Ahmed Abbas · يُحفظ تلقائياً على هذا الجهاز</div>
-    </div>
-  </header>
-
-  <div class="summary-bar">
-    <div class="summary-chip pos">
-      <div class="lbl">صافي القيمة الحالية</div>
-      <div class="val" id="live-net">٠ ج.م</div>
-    </div>
-    <div class="summary-chip" id="live-pl-chip">
-      <div class="lbl">الربح / العجز</div>
-      <div class="val" id="live-pl">٠ ج.م</div>
-    </div>
+  <!-- شاشة تسجيل الدخول فقط -->
+  <div class="box" id="login-box">
+    <h2>تسجيل الدخول</h2>
+    <input type="email" id="login-email" placeholder="البريد الإلكتروني" autocomplete="username" />
+    <input type="password" id="login-pass" placeholder="كلمة السر" autocomplete="current-password" />
+    <button id="login-btn" type="button">دخول</button>
+    <div class="msg err" id="login-err"></div>
   </div>
 
-  <div class="card">
-    <div class="card-head">
-      <div class="title"><span class="icon-badge gold">💼</span> رأس المال</div>
+  <!-- البرنامج بعد تسجيل الدخول -->
+  <div class="app-box" id="app-box">
+    <div class="row" style="margin-bottom:6px;">
+      <button class="btn-sec" id="open-work-btn" type="button">مشاريع العمل الأساسية</button>
+      <button class="btn-sec" id="open-social-btn" type="button">المنصات الاجتماعية</button>
     </div>
     <div class="row">
-      <label for="initial-capital">رأس المال الأساسي المدفوع</label>
-      <input type="number" inputmode="decimal" id="initial-capital" placeholder="مثال: ٥٠٠٠٠" data-live>
+      <button class="btn-sec" id="toggle-pass-btn" type="button">تغيير كلمة السر</button>
+      <button class="btn-sec" id="logout-btn" type="button">خروج</button>
+    </div>
+    <div class="msg" id="status-msg"></div>
+
+    <!-- تغيير كلمة السر في السحابة -->
+    <div class="panel" id="pass-panel">
+      <h3>تحديث كلمة السر</h3>
+      <input type="password" id="new-pass" placeholder="كلمة السر الجديدة (6 أحرف فأكثر)" autocomplete="new-password" />
+      <button id="save-pass-btn" type="button">حفظ كلمة السر الجديدة</button>
+    </div>
+
+    <!-- قسم العرض عند الطلب فقط -->
+    <div class="panel" id="data-panel">
+      <h3 id="current-section-title"></h3>
+      <input type="text" id="link-name" placeholder="اسم المشروع" />
+      <input type="url" id="link-url" placeholder="رابط المشروع (https://...)" />
+      <button id="add-link-btn" type="button">إضافة مشروع</button>
+      <div id="links-list"></div>
     </div>
   </div>
 
-  <div class="card" id="inventory-section">
-    <div class="card-head">
-      <div class="title"><span class="icon-badge teal">🏪</span> جرد المحل والمخازن</div>
-      <span class="sign plus">+ أصول</span>
-    </div>
-    <div class="row" data-row>
-      <div class="field-row">
-        <div><label>اسم المكان</label><input type="text" value="المحل الرئيسي"></div>
-        <div><label>قيمة البضاعة</label><input type="number" inputmode="decimal" class="inventory-val" placeholder="٠" data-live></div>
-      </div>
-    </div>
-    <div class="row" data-row>
-      <div class="field-row">
-        <div><label>اسم المكان</label><input type="text" value="مخزن ١"></div>
-        <div><label>قيمة البضاعة</label><input type="number" inputmode="decimal" class="inventory-val" placeholder="٠" data-live></div>
-      </div>
-      <button class="row-remove" data-remove>🗑 حذف هذا الصف</button>
-    </div>
-    <div class="row" data-row>
-      <div class="field-row">
-        <div><label>اسم المكان</label><input type="text" value="مخزن ٢"></div>
-        <div><label>قيمة البضاعة</label><input type="number" inputmode="decimal" class="inventory-val" placeholder="٠" data-live></div>
-      </div>
-      <button class="row-remove" data-remove>🗑 حذف هذا الصف</button>
-    </div>
-    <button class="btn-add" data-add="inventory">+ إضافة مكان آخر</button>
-  </div>
+  <script type="module">
+    // Import the functions you need from the SDKs you need
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-analytics.js";
+    // TODO: Add SDKs for Firebase products that you want to use
+    // https://firebase.google.com/docs/web/setup#available-libraries
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut,
+      updatePassword
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      getDocs,
+      deleteDoc,
+      doc,
+      query,
+      where
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
-  <div class="card" id="receivables-section">
-    <div class="card-head">
-      <div class="title"><span class="icon-badge teal">🤝</span> فلوس لينا بَرّه (عملاء)</div>
-      <span class="sign plus">+ أصول</span>
-    </div>
-    <div class="row" data-row>
-      <div class="field-row">
-        <div><label>اسم العميل / الجهة</label><input type="text" placeholder="اسم العميل"></div>
-        <div><label>المبلغ</label><input type="number" inputmode="decimal" class="receivable-val" placeholder="٠" data-live></div>
-      </div>
-      <button class="row-remove" data-remove>🗑 حذف هذا الصف</button>
-    </div>
-    <button class="btn-add" data-add="receivables">+ إضافة عميل آخر</button>
-  </div>
+    // Your web app's Firebase configuration
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+    const firebaseConfig = {
+      apiKey: "AIzaSyBHXLC_XpmsdVppu10oYmX18qidr1hM3NI",
+      authDomain: "important-links-ef7ac.firebaseapp.com",
+      projectId: "important-links-ef7ac",
+      storageBucket: "important-links-ef7ac.firebasestorage.app",
+      messagingSenderId: "899316035079",
+      appId: "1:899316035079:web:4855152d74ffaa0bd344a2",
+      measurementId: "G-47M0G8ZEN4"
+    };
 
-  <div class="card">
-    <div class="card-head">
-      <div class="title"><span class="icon-badge teal">💵</span> نقدية الجردية</div>
-      <span class="sign plus">+ أصول</span>
-    </div>
-    <div class="row">
-      <label for="cash-val">الكاش الموجود فعلياً (الدرج)</label>
-      <input type="number" inputmode="decimal" id="cash-val" placeholder="٠" data-live>
-    </div>
-  </div>
-
-  <div class="card" id="liabilities-section">
-    <div class="card-head">
-      <div class="title"><span class="icon-badge rust">⚠️</span> فلوس علينا (تجار / ديون)</div>
-      <span class="sign minus">− خصوم</span>
-    </div>
-    <div class="row" data-row>
-      <div class="field-row">
-        <div><label>اسم التاجر / الجهة</label><input type="text" value="تاجر ١"></div>
-        <div><label>المبلغ</label><input type="number" inputmode="decimal" class="liability-val" placeholder="٠" data-live></div>
-      </div>
-      <button class="row-remove" data-remove>🗑 حذف هذا الصف</button>
-    </div>
-    <div class="row" data-row>
-      <div class="field-row">
-        <div><label>اسم التاجر / الجهة</label><input type="text" value="تاجر ٢"></div>
-        <div><label>المبلغ</label><input type="number" inputmode="decimal" class="liability-val" placeholder="٠" data-live></div>
-      </div>
-      <button class="row-remove" data-remove>🗑 حذف هذا الصف</button>
-    </div>
-    <div class="row" data-row>
-      <div class="field-row">
-        <div><label>اسم التاجر / الجهة</label><input type="text" value="تاجر ٣"></div>
-        <div><label>المبلغ</label><input type="number" inputmode="decimal" class="liability-val" placeholder="٠" data-live></div>
-      </div>
-      <button class="row-remove" data-remove>🗑 حذف هذا الصف</button>
-    </div>
-    <button class="btn-add" data-add="liabilities">+ إضافة تاجر آخر</button>
-  </div>
-
-  <button class="btn-calc" id="calc-btn">احسب الجرد النهائي</button>
-
-  <div class="card result" id="result-box">
-    <div class="card-head">
-      <div class="title"><span class="icon-badge gold">📈</span> التقرير النهائي</div>
-    </div>
-    <div class="result-line"><span>إجمالي الأصول (بضاعة + لينا + كاش)</span><span class="num" id="res-assets">٠ ج.م</span></div>
-    <div class="result-line"><span>إجمالي الخصوم (ديون علينا)</span><span class="num" id="res-liabilities" style="color:var(--rust)">٠ ج.م</span></div>
-    <div class="result-line" style="border-bottom:none"><span>صافي القيمة الحالية للمحل</span><span class="num" id="res-net">٠ ج.م</span></div>
-    <div class="result-final">
-      <div class="lbl" id="profit-label">النتيجة</div>
-      <div class="amt" id="res-profit">٠ ج.م</div>
-    </div>
-  </div>
-</div>
-
-<div id="toast"></div>
-
-<div class="modal-overlay" id="modal-overlay">
-  <div class="modal">
-    <h3 id="modal-title">تأكيد كلمة المرور</h3>
-    <p id="modal-desc">يرجى إدخال كلمة المرور لإتمام هذه العملية.</p>
-    <input type="password" id="modal-pwd" placeholder="كلمة المرور" autocomplete="off">
-    <div class="modal-actions">
-      <button class="modal-cancel" id="modal-cancel">إلغاء</button>
-      <button class="modal-confirm" id="modal-confirm">تأكيد</button>
-    </div>
-  </div>
-</div>
-
-<script>
-(() => {
-  'use strict';
-
-  const SECRET_PASSWORD = 'Ahmedabbas';
-  const STORAGE_KEY = 'ledger-state-v1';
-  const fmt = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 2 });
-  const money = n => `${fmt.format(n || 0)} ج.م`;
-
-  const $ = sel => document.querySelector(sel);
-  const $$ = sel => Array.from(document.querySelectorAll(sel));
-
-  let toastTimer;
-  function toast(msg, isErr = false) {
-    const el = $('#toast');
-    el.textContent = msg;
-    el.classList.toggle('err', isErr);
-    el.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
-  }
-
-  function confirmPassword() {
-    return new Promise(resolve => {
-      const overlay = $('#modal-overlay');
-      const input = $('#modal-pwd');
-      input.value = '';
-      overlay.classList.add('show');
-      setTimeout(() => input.focus(), 50);
-
-      const cleanup = (result) => {
-        overlay.classList.remove('show');
-        confirmBtn.removeEventListener('click', onConfirm);
-        cancelBtn.removeEventListener('click', onCancel);
-        input.removeEventListener('keydown', onKey);
-        resolve(result);
-      };
-      const onConfirm = () => {
-        if (input.value === SECRET_PASSWORD) {
-          cleanup(true);
-        } else {
-          toast('❌ كلمة المرور غير صحيحة', true);
-          input.value = '';
-          input.focus();
-        }
-      };
-      const onCancel = () => cleanup(false);
-      const onKey = (e) => { if (e.key === 'Enter') onConfirm(); if (e.key === 'Escape') onCancel(); };
-
-      const confirmBtn = $('#modal-confirm');
-      const cancelBtn = $('#modal-cancel');
-      confirmBtn.addEventListener('click', onConfirm);
-      cancelBtn.addEventListener('click', onCancel);
-      input.addEventListener('keydown', onKey);
-    });
-  }
-
-  const ROW_CONFIG = {
-    inventory: { section: '#inventory-section', cls: 'inventory-val', nameLabel: 'اسم المكان', namePh: 'اسم المخزن/المكان الجديد', valLabel: 'قيمة البضاعة' },
-    receivables: { section: '#receivables-section', cls: 'receivable-val', nameLabel: 'اسم العميل / الجهة', namePh: 'اسم العميل الجديد', valLabel: 'المبلغ' },
-    liabilities: { section: '#liabilities-section', cls: 'liability-val', nameLabel: 'اسم التاجر / الجهة', namePh: 'اسم التاجر/الجهة الجديد', valLabel: 'المبلغ' },
-  };
-
-  function buildRow(cfg, withRemove = true) {
-    const row = document.createElement('div');
-    row.className = 'row';
-    row.setAttribute('data-row', '');
-    row.innerHTML = `
-      <div class="field-row">
-        <div><label>${cfg.nameLabel}</label><input type="text" placeholder="${cfg.namePh}"></div>
-        <div><label>${cfg.valLabel}</label><input type="number" inputmode="decimal" class="${cfg.cls}" placeholder="٠" data-live></div>
-      </div>
-      ${withRemove ? '<button class="row-remove" data-remove>🗑 حذف هذا الصف</button>' : ''}
-    `;
-    return row;
-  }
-
-  async function addRow(kind) {
-    const ok = await confirmPassword();
-    if (!ok) return;
-    const cfg = ROW_CONFIG[kind];
-    const section = $(cfg.section);
-    const addBtn = section.querySelector('.btn-add');
-    const row = buildRow(cfg);
-    section.insertBefore(row, addBtn);
-    row.querySelector('input[type=text]').focus();
-    bindLiveInputs(row);
-    saveState();
-    toast('✅ تمت الإضافة');
-  }
-
-  async function removeRow(btn) {
-    const ok = await confirmPassword();
-    if (!ok) return;
-    const row = btn.closest('[data-row]');
-    row.style.transition = 'opacity .25s ease, transform .25s ease';
-    row.style.opacity = '0';
-    row.style.transform = 'translateX(8px)';
-    setTimeout(() => { row.remove(); saveState(); updateLiveSummary(); }, 230);
-    toast('🗑 تم الحذف');
-  }
-
-  document.addEventListener('click', (e) => {
-    const addBtn = e.target.closest('[data-add]');
-    if (addBtn) { addRow(addBtn.getAttribute('data-add')); return; }
-    const removeBtn = e.target.closest('[data-remove]');
-    if (removeBtn) { removeRow(removeBtn); return; }
-  });
-
-  function sumValues(className) {
-    return $$('.' + className).reduce((sum, input) => {
-      const v = parseFloat(input.value);
-      return sum + (isNaN(v) ? 0 : v);
-    }, 0);
-  }
-
-  function computeAll() {
-    const initialCapital = parseFloat($('#initial-capital').value) || 0;
-    const cash = parseFloat($('#cash-val').value) || 0;
-    const inventoryTotal = sumValues('inventory-val');
-    const receivablesTotal = sumValues('receivable-val');
-    const liabilitiesTotal = sumValues('liability-val');
-    const totalAssets = inventoryTotal + receivablesTotal + cash;
-    const netWorth = totalAssets - liabilitiesTotal;
-    const profitOrLoss = netWorth - initialCapital;
-    return { totalAssets, liabilitiesTotal, netWorth, profitOrLoss };
-  }
-
-  function updateLiveSummary() {
-    const { netWorth, profitOrLoss } = computeAll();
-    $('#live-net').textContent = money(netWorth);
-    $('#live-pl').textContent = money(Math.abs(profitOrLoss));
-    const chip = $('#live-pl-chip');
-    chip.classList.toggle('pos', profitOrLoss >= 0);
-    chip.classList.toggle('neg', profitOrLoss < 0);
-  }
-
-  function calculateProfit() {
-    const { totalAssets, liabilitiesTotal, netWorth, profitOrLoss } = computeAll();
-    const box = $('#result-box');
-    box.classList.add('show');
-
-    $('#res-assets').textContent = money(totalAssets);
-    $('#res-liabilities').textContent = money(liabilitiesTotal);
-    $('#res-net').textContent = money(netWorth);
-
-    const label = $('#profit-label');
-    const amt = $('#res-profit');
-    amt.textContent = money(Math.abs(profitOrLoss));
-
-    if (profitOrLoss >= 0) {
-      label.textContent = '✅ صافي الربح الزائد';
-      amt.style.color = 'var(--teal)';
-    } else {
-      label.textContent = '❌ العجز / الخسارة';
-      amt.style.color = 'var(--rust)';
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    try {
+      getAnalytics(app);
+    } catch {
+      // Analytics قد لا يعمل في بعض البيئات المحلية أو بدون دعم كوكيز، ولا يؤثر على عمل التطبيق
     }
 
-    saveState();
-    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
-  $('#calc-btn').addEventListener('click', calculateProfit);
+    const loginBox = document.getElementById("login-box");
+    const appBox = document.getElementById("app-box");
+    const loginEmailInput = document.getElementById("login-email");
+    const loginPassInput = document.getElementById("login-pass");
+    const loginBtn = document.getElementById("login-btn");
+    const loginErr = document.getElementById("login-err");
 
-  let liveTimer;
-  function scheduleLiveUpdate() {
-    clearTimeout(liveTimer);
-    liveTimer = setTimeout(updateLiveSummary, 120);
-  }
-  function bindLiveInputs(scope = document) {
-    scope.querySelectorAll('[data-live]').forEach(input => {
-      input.addEventListener('input', scheduleLiveUpdate);
+    const openWorkBtn = document.getElementById("open-work-btn");
+    const openSocialBtn = document.getElementById("open-social-btn");
+    const togglePassBtn = document.getElementById("toggle-pass-btn");
+    const logoutBtn = document.getElementById("logout-btn");
+    const statusMsg = document.getElementById("status-msg");
+
+    const passPanel = document.getElementById("pass-panel");
+    const newPassInput = document.getElementById("new-pass");
+    const savePassBtn = document.getElementById("save-pass-btn");
+
+    const dataPanel = document.getElementById("data-panel");
+    const sectionTitle = document.getElementById("current-section-title");
+    const linkNameInput = document.getElementById("link-name");
+    const linkUrlInput = document.getElementById("link-url");
+    const addLinkBtn = document.getElementById("add-link-btn");
+    const linksList = document.getElementById("links-list");
+
+    // القسم النشط حالياً ("work" أو "social" أو null) - لا يتم تحميل أي شيء تلقائياً
+    let activeSection = null;
+    let isBusy = false;
+
+    function resetView() {
+      activeSection = null;
+      dataPanel.style.display = "none";
+      passPanel.style.display = "none";
+      linksList.innerHTML = "";
+      linkNameInput.value = "";
+      linkUrlInput.value = "";
+      newPassInput.value = "";
+      statusMsg.textContent = "";
+    }
+
+    // تسجيل الدخول
+    loginBtn.addEventListener("click", async () => {
+      if (isBusy) return;
+      loginErr.textContent = "";
+
+      const email = loginEmailInput.value.trim();
+      const pass = loginPassInput.value;
+
+      if (!email || !pass) {
+        loginErr.textContent = "أدخل البريد الإلكتروني وكلمة السر";
+        return;
+      }
+
+      isBusy = true;
+      loginBtn.disabled = true;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        loginPassInput.value = "";
+      } catch {
+        loginErr.textContent = "بيانات الدخول غير صحيحة";
+      } finally {
+        isBusy = false;
+        loginBtn.disabled = false;
+      }
     });
-  }
 
-  function collectState() {
-    const sectionData = (sectionSel, cls) =>
-      $$(`${sectionSel} [data-row]`).map(row => ({
-        name: row.querySelector('input[type=text]').value,
-        value: row.querySelector('.' + cls).value,
-      }));
-    return {
-      initialCapital: $('#initial-capital').value,
-      cash: $('#cash-val').value,
-      inventory: sectionData('#inventory-section', 'inventory-val'),
-      receivables: sectionData('#receivables-section', 'receivable-val'),
-      liabilities: sectionData('#liabilities-section', 'liability-val'),
-    };
-  }
+    // تسجيل الخروج
+    logoutBtn.addEventListener("click", async () => {
+      if (isBusy) return;
+      isBusy = true;
+      logoutBtn.disabled = true;
+      try {
+        resetView();
+        await signOut(auth);
+      } finally {
+        isBusy = false;
+        logoutBtn.disabled = false;
+      }
+    });
 
-  function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState())); }
-    catch (_) { /* storage unavailable — fail silently */ }
-  }
+    // تبديل الواجهة فقط دون استدعاء أي بيانات من قاعدة البيانات
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loginBox.style.display = "none";
+        appBox.style.display = "block";
+        resetView();
+      } else {
+        resetView();
+        appBox.style.display = "none";
+        loginBox.style.display = "block";
+      }
+    });
 
-  function restoreState() {
-    let raw;
-    try { raw = localStorage.getItem(STORAGE_KEY); } catch (_) { return; }
-    if (!raw) return;
-    let state;
-    try { state = JSON.parse(raw); } catch (_) { return; }
+    // إظهار/إخفاء لوحة تغيير كلمة السر
+    togglePassBtn.addEventListener("click", () => {
+      const willShow = passPanel.style.display !== "block";
+      passPanel.style.display = willShow ? "block" : "none";
+      if (willShow) {
+        dataPanel.style.display = "none";
+        activeSection = null;
+        linksList.innerHTML = "";
+      }
+      statusMsg.textContent = "";
+    });
 
-    $('#initial-capital').value = state.initialCapital || '';
-    $('#cash-val').value = state.cash || '';
+    // تحديث كلمة السر في حساب المستخدم على Firebase Auth
+    savePassBtn.addEventListener("click", async () => {
+      if (isBusy || !auth.currentUser) return;
+      const newPass = newPassInput.value;
 
-    const rebuild = (kind, entries) => {
-      const cfg = ROW_CONFIG[kind];
-      const section = $(cfg.section);
-      const addBtn = section.querySelector('.btn-add');
-      section.querySelectorAll('[data-row]').forEach(r => r.remove());
-      entries.forEach(entry => {
-        const row = buildRow(cfg);
-        row.querySelector('input[type=text]').value = entry.name || '';
-        row.querySelector('.' + cfg.cls).value = entry.value || '';
-        section.insertBefore(row, addBtn);
-      });
-    };
-    if (Array.isArray(state.inventory)) rebuild('inventory', state.inventory);
-    if (Array.isArray(state.receivables)) rebuild('receivables', state.receivables);
-    if (Array.isArray(state.liabilities)) rebuild('liabilities', state.liabilities);
-  }
+      if (newPass.length < 6) {
+        statusMsg.textContent = "كلمة السر يجب أن تكون 6 أحرف على الأقل";
+        return;
+      }
 
-  restoreState();
-  bindLiveInputs();
-  document.addEventListener('input', (e) => {
-    if (e.target.matches('input[type=text]')) saveState();
-  });
-  updateLiveSummary();
-})();
-</script>
+      isBusy = true;
+      savePassBtn.disabled = true;
+      statusMsg.textContent = "جاري تحديث كلمة السر...";
+      try {
+        await updatePassword(auth.currentUser, newPass);
+        newPassInput.value = "";
+        passPanel.style.display = "none";
+        statusMsg.textContent = "تم تحديث كلمة السر بنجاح في السحابة";
+      } catch {
+        statusMsg.textContent = "لتغيير كلمة السر: سجل خروجك ثم ادخل مجدداً وحاول";
+      } finally {
+        isBusy = false;
+        savePassBtn.disabled = false;
+      }
+    });
 
+    // تحميل القسم المطلوب فقط عند الضغط عليه (قراءة واحدة عند الطلب)
+    async function loadSection(section) {
+      if (isBusy || !auth.currentUser) return;
+      if (section !== "work" && section !== "social") return;
+
+      isBusy = true;
+      openWorkBtn.disabled = true;
+      openSocialBtn.disabled = true;
+
+      activeSection = section;
+      passPanel.style.display = "none";
+      dataPanel.style.display = "block";
+      sectionTitle.textContent =
+        section === "work" ? "مشاريع العمل الأساسية" : "المنصات الاجتماعية";
+      linksList.innerHTML = "";
+      statusMsg.textContent = "جاري التحميل...";
+
+      try {
+        const q = query(
+          collection(db, "users", auth.currentUser.uid, "links"),
+          where("section", "==", section)
+        );
+        const snap = await getDocs(q);
+
+        // تجاهل النتيجة إذا قام المستخدم بتسجيل الخروج أثناء التحميل
+        if (!auth.currentUser || activeSection !== section) return;
+
+        statusMsg.textContent = "";
+        if (snap.empty) {
+          linksList.innerHTML = "<div class='msg'>لا توجد مشاريع محفوظة في هذا القسم</div>";
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        snap.forEach((docSnap) => {
+          const d = docSnap.data() || {};
+          const safeName = esc(d.name || "");
+          const safeUrl = sanitizeUrl(d.url || "");
+
+          const row = document.createElement("div");
+          row.className = "item";
+
+          const infoDiv = document.createElement("div");
+          const titleDiv = document.createElement("div");
+          titleDiv.className = "item-title";
+          titleDiv.textContent = d.name || "";
+
+          const urlLink = document.createElement("a");
+          urlLink.className = "item-url";
+          urlLink.href = safeUrl;
+          urlLink.target = "_blank";
+          urlLink.rel = "noopener noreferrer";
+          urlLink.textContent = d.url || "";
+
+          infoDiv.appendChild(titleDiv);
+          infoDiv.appendChild(urlLink);
+
+          const actionsDiv = document.createElement("div");
+          actionsDiv.className = "actions";
+
+          const copyBtn = document.createElement("button");
+          copyBtn.className = "btn-copy";
+          copyBtn.type = "button";
+          copyBtn.textContent = "نسخ";
+          copyBtn.addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(d.url || "");
+              copyBtn.textContent = "تم";
+              setTimeout(() => { copyBtn.textContent = "نسخ"; }, 1200);
+            } catch {
+              statusMsg.textContent = "تعذر النسخ التلقائي";
+            }
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn-del";
+          delBtn.type = "button";
+          delBtn.textContent = "حذف";
+          delBtn.addEventListener("click", async () => {
+            if (isBusy || !auth.currentUser) return;
+            isBusy = true;
+            delBtn.disabled = true;
+            statusMsg.textContent = "جاري الحذف...";
+            try {
+              await deleteDoc(doc(db, "users", auth.currentUser.uid, "links", docSnap.id));
+              isBusy = false;
+              await loadSection(section);
+            } catch {
+              statusMsg.textContent = "تعذر حذف العنصر";
+              isBusy = false;
+              delBtn.disabled = false;
+            }
+          });
+
+          actionsDiv.appendChild(copyBtn);
+          actionsDiv.appendChild(delBtn);
+
+          row.appendChild(infoDiv);
+          row.appendChild(actionsDiv);
+          fragment.appendChild(row);
+        });
+
+        linksList.appendChild(fragment);
+      } catch {
+        statusMsg.textContent = "تعذر تحميل البيانات من السحابة";
+      } finally {
+        isBusy = false;
+        openWorkBtn.disabled = false;
+        openSocialBtn.disabled = false;
+      }
+    }
+
+    openWorkBtn.addEventListener("click", () => loadSection("work"));
+    openSocialBtn.addEventListener("click", () => loadSection("social"));
+
+    // إضافة مشروع جديد في القسم النشط فقط (كتابة واحدة عند الطلب)
+    addLinkBtn.addEventListener("click", async () => {
+      if (isBusy || !auth.currentUser || !activeSection) return;
+
+      const sectionToSave = activeSection;
+      const name = linkNameInput.value.trim();
+      const rawUrl = linkUrlInput.value.trim();
+      const url = normalizeUrl(rawUrl);
+
+      if (!name || !url) {
+        statusMsg.textContent = "أدخل اسم المشروع ورابطاً صحيحاً";
+        return;
+      }
+
+      isBusy = true;
+      addLinkBtn.disabled = true;
+      statusMsg.textContent = "جاري الحفظ...";
+      try {
+        await addDoc(collection(db, "users", auth.currentUser.uid, "links"), {
+          name,
+          url,
+          section: sectionToSave
+        });
+        linkNameInput.value = "";
+        linkUrlInput.value = "";
+        statusMsg.textContent = "تم الحفظ";
+        isBusy = false;
+        await loadSection(sectionToSave);
+      } catch {
+        statusMsg.textContent = "تعذر حفظ المشروع";
+        isBusy = false;
+        addLinkBtn.disabled = false;
+      }
+    });
+
+    function normalizeUrl(input) {
+      if (!input) return "";
+      const withProtocol = /^https?:\/\//i.test(input) ? input : `https://${input}`;
+      try {
+        const parsed = new URL(withProtocol);
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+          return parsed.href;
+        }
+        return "";
+      } catch {
+        return "";
+      }
+    }
+
+    function sanitizeUrl(input) {
+      const clean = normalizeUrl(input);
+      return clean || "#";
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[c]));
+    }
+  </script>
 </body>
 </html>
